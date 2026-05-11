@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ALQUILER IA V4 - PINK</title>
+    <style>
+        :root {
+            --bg: #ffe4e1; /* Rosa Bebé */
+            --card: #ffffff; /* Blanco */
+            --accent: #ff007f; /* Fucsia */
+            --text: #4a001f; /* Guinda oscuro para lectura */
+            --border: #f8bbd0;
+            --danger: #d32f2f;
+            --low: #ff5252;
+            --mid: #fbc02d;
+            --high: #4caf50;
+        }
+        body { 
+            font-family: 'Segoe UI', sans-serif; 
+            background: var(--bg); 
+            color: var(--text); 
+            padding: 10px; 
+            margin: 0; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+        }
+        .container { width: 100%; max-width: 480px; }
+        
+        .card { 
+            background: var(--card); 
+            border: 1px solid var(--border); 
+            border-radius: 16px; 
+            padding: 15px; 
+            margin-bottom: 15px; 
+            box-shadow: 0 4px 10px rgba(255, 0, 127, 0.1);
+        }
+        
+        .title { 
+            font-size: 11px; 
+            font-weight: 800; 
+            color: var(--accent); 
+            text-transform: uppercase; 
+            margin-bottom: 12px; 
+            display: block; 
+            border-left: 4px solid var(--accent); 
+            padding-left: 8px; 
+        }
+
+        .stat-row { 
+            display: flex; 
+            justify-content: space-between; 
+            margin-bottom: 15px; 
+            text-align: center; 
+            border-bottom: 1px solid var(--border); 
+            padding-bottom: 10px; 
+        }
+        .stat-val { font-size: 24px; font-weight: bold; color: var(--accent); }
+
+        input { 
+            width: 100%; 
+            background: #fffafa; 
+            border: 2px solid var(--border); 
+            border-radius: 8px; 
+            color: var(--text); 
+            padding: 12px; 
+            box-sizing: border-box; 
+            margin-bottom: 10px; 
+            font-weight: 600;
+        }
+        
+        .btn-group { display: flex; gap: 8px; }
+        .btn-add { 
+            flex: 3; 
+            background: var(--accent); 
+            color: #fff; 
+            border: none; 
+            border-radius: 8px; 
+            padding: 15px; 
+            font-weight: bold; 
+            cursor: pointer; 
+            text-transform: uppercase;
+            box-shadow: 0 4px 0px #b30059;
+        }
+        .btn-add:active { transform: translateY(2px); box-shadow: none; }
+        
+        .btn-del { 
+            flex: 1; 
+            background: #fff; 
+            color: var(--danger); 
+            border: 2px solid var(--danger); 
+            border-radius: 8px; 
+            cursor: pointer; 
+            font-weight: bold; 
+            font-size: 18px; 
+        }
+
+        .history-list { 
+            max-height: 120px; 
+            overflow-y: auto; 
+            background: #fff; 
+            border-radius: 8px; 
+            padding: 5px; 
+            margin-top: 10px; 
+            border: 1px solid var(--border); 
+        }
+        .history-item { 
+            display: flex; 
+            justify-content: space-between; 
+            padding: 8px 10px; 
+            font-size: 13px; 
+            border-bottom: 1px solid #fce4ec; 
+        }
+
+        .ai-verdict { 
+            background: #fff5f8; 
+            border: 1px dashed var(--accent); 
+            color: var(--text); 
+            font-size: 14px; 
+            padding: 15px; 
+            border-radius: 12px; 
+            margin-bottom: 15px; 
+            line-height: 1.5; 
+        }
+        
+        .prob-item { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            padding: 10px 0; 
+            border-bottom: 1px solid #fce4ec; 
+            font-size: 13px; 
+        }
+        .perc-tag { 
+            padding: 4px 10px; 
+            border-radius: 20px; 
+            font-weight: 900; 
+            font-size: 11px; 
+            min-width: 60px; 
+            text-align: center; 
+            color: #fff;
+        }
+
+        .prorrateo-res { 
+            background: #fff5f8; 
+            padding: 15px; 
+            border-radius: 12px; 
+            margin-top: 10px; 
+            font-size: 14px; 
+            border: 2px solid var(--accent); 
+        }
+        .bold-val { color: var(--accent); font-weight: 800; font-size: 18px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div style="text-align: center; padding: 15px;">
+        <h2 style="margin:0; color: var(--accent); text-transform: uppercase; letter-spacing: 1px;">Alquiler IA V4</h2>
+        <p style="font-size: 11px; color: #880e4f; font-weight: bold;">GESTIÓN MERCADO 4</p>
+    </div>
+
+    <div class="card">
+        <div class="title">Historial de Cierres</div>
+        <div class="stat-row">
+            <div style="flex:1"><div class="stat-val" id="resProm">0</div><div style="font-size:10px">PROM. DÍAS</div></div>
+            <div style="flex:1"><div class="stat-val" id="resUlt" style="font-size:16px">--/--</div><div style="font-size:10px">ÚLTIMA FECHA</div></div>
+        </div>
+        <input type="date" id="fechaIn">
+        <div class="btn-group">
+            <button class="btn-add" onclick="procesarAlquiler()">Añadir Fecha</button>
+            <button class="btn-del" onclick="borrarUltima()">✕</button>
+        </div>
+        <div id="listaVisible" class="history-list"></div>
+    </div>
+
+    <div class="card" id="cardIA" style="display:none;">
+        <div class="title">Análisis Predictivo IA</div>
+        <div class="ai-verdict" id="aiSug"></div>
+        <div id="tablaProb"></div>
+    </div>
+
+    <div class="card">
+        <div class="title">Cálculo de Cobro Inicial</div>
+        <label style="font-size: 11px;">Monto Alquiler Mensual (Gs)</label>
+        <input type="number" id="montoAlq" value="1100000">
+        <label style="font-size: 11px;">Fecha de Entrada Inquilino</label>
+        <input type="date" id="fechaEntrada">
+        <button class="btn-add" style="width:100%" onclick="calcularProrrateo()">Calcular Pago Ajustado</button>
+        <div id="resProrrateo" class="prorrateo-res" style="display:none;"></div>
+    </div>
+</div>
+
+<script>
+    // --- LOGICA DE MEMORIA (LOCALSTORAGE) ---
+    let historialFechas = [];
+
+    // Esta función se ejecuta sola al abrir la página
+    window.onload = function() {
+        const datosGuardados = localStorage.getItem('historial_alquileres');
+        if (datosGuardados) {
+            // Convertimos el texto guardado de vuelta a fechas reales
+            const fechasTexto = JSON.parse(datosGuardados);
+            historialFechas = fechasTexto.map(f => new Date(f));
+            actualizarInterfaz();
+        }
+    };
+
+    function guardarEnTelefono() {
+        // Guardamos el historial como una lista de texto (JSON)
+        localStorage.setItem('historial_alquileres', JSON.stringify(historialFechas));
+    }
+    // ---------------------------------------
+
+    function procesarAlquiler() {
+        const inputF = document.getElementById('fechaIn');
+        if(!inputF.value) return;
+        historialFechas.push(new Date(inputF.value + "T00:00:00"));
+        historialFechas.sort((a, b) => a - b);
+        
+        guardarEnTelefono(); // <--- Guardamos al añadir
+        actualizarInterfaz();
+        inputF.value = "";
+    }
+
+    function borrarUltima() {
+        if(historialFechas.length > 0) {
+            if(confirm("¿Seguro que quieres borrar el último registro?")) {
+                historialFechas.pop();
+                guardarEnTelefono(); // <--- Guardamos al borrar
+                actualizarInterfaz();
+            }
+        }
+    }
+
+    function actualizarInterfaz() {
+        const lista = document.getElementById('listaVisible');
+        const resProm = document.getElementById('resProm');
+        const resUlt = document.getElementById('resUlt');
+        const cardIA = document.getElementById('cardIA');
+        
+        lista.innerHTML = "";
+        if(historialFechas.length === 0) {
+            lista.innerHTML = '<div style="color:#ad1457; text-align:center; padding:10px;">Sin datos cargados</div>';
+            resProm.innerText = "0"; resUlt.innerText = "--/--";
+            cardIA.style.display = 'none';
+            return;
+        }
+
+        historialFechas.slice().reverse().forEach((f, i) => {
+            lista.innerHTML += `<div class="history-item"><span>Alquiler #${historialFechas.length - i}</span><b style="color:var(--accent)">${f.toLocaleDateString()}</b></div>`;
+        });
+
+        if(historialFechas.length >= 2) {
+            let diffs = [];
+            for(let i=1; i < historialFechas.length; i++) {
+                diffs.push((historialFechas[i] - historialFechas[i-1]) / 86400000);
+            }
+            const promedio = diffs.reduce((a,b)=>a+b,0) / diffs.length;
+            resProm.innerText = promedio.toFixed(1);
+            const ultima = historialFechas[historialFechas.length - 1];
+            resUlt.innerText = ultima.toLocaleDateString('es-PY', {day:'2-digit', month:'2-digit'});
+            
+            generarPrediccionIA(ultima, promedio);
+            cardIA.style.display = 'block';
+        } else {
+            cardIA.style.display = 'none';
+        }
+    }
+
+    function generarPrediccionIA(ultima, promedio) {
+        const container = document.getElementById('tablaProb');
+        container.innerHTML = "";
+        let fechaSugerida = "";
+        
+        for(let i=1; i<=30; i++) {
+            let fD = new Date(ultima); fD.setDate(ultima.getDate() + i);
+            let prob = (1 - Math.exp(-(1/promedio) * i)) * 100;
+            
+            if(!fechaSugerida && (prob >= 75 || i >= Math.floor(promedio))) {
+                fechaSugerida = fD.toLocaleDateString();
+            }
+
+            let color = prob > 70 ? "var(--high)" : (prob > 35 ? "var(--mid)" : "var(--low)");
+            container.innerHTML += `
+                <div class="prob-item">
+                    <span>${fD.toLocaleDateString()}</span>
+                    <span class="perc-tag" style="background:${color}">${prob.toFixed(1)}%</span>
+                </div>`;
+        }
+
+        const ritmo = promedio < 12 ? "INTENSO" : (promedio < 22 ? "ESTABLE" : "LENTO");
+        document.getElementById('aiSug').innerHTML = `
+            El ritmo actual es <b style="color:var(--accent)">${ritmo}</b>.<br> 
+            Según la tendencia, el próximo alquiler debería concretarse el <b style="color:var(--accent)">${fechaSugerida}</b>.
+        `;
+    }
+
+    function calcularProrrateo() {
+        const monto = parseFloat(document.getElementById('montoAlq').value);
+        const fEntrada = new Date(document.getElementById('fechaEntrada').value + "T00:00:00");
+        const resDiv = document.getElementById('resProrrateo');
+
+        if(isNaN(fEntrada.getTime()) || !monto) return;
+
+        const diasMes = new Date(fEntrada.getFullYear(), fEntrada.getMonth() + 1, 0).getDate();
+        const diasRestantes = diasMes - fEntrada.getDate() + 1;
+        const pagoProrrateado = (monto / diasMes) * diasRestantes;
+
+        resDiv.style.display = "block";
+        resDiv.innerHTML = `
+            <div style="margin-bottom:8px">Entrada: <b>${fEntrada.toLocaleDateString()}</b> (${diasRestantes} días)</div>
+            <div style="font-size:15px; margin-bottom:5px;">Monto a cobrar hoy: <br><span class="bold-val">${Math.round(pagoProrrateado).toLocaleString('es-PY')} Gs.</span></div>
+            <div style="font-size:11px; border-top: 1px solid #f8bbd0; padding-top:8px; margin-top:5px;">
+                El siguiente pago será del <b style="color:var(--accent)">01 al 05</b> del mes siguiente por el monto total de <b>${monto.toLocaleString('es-PY')} Gs.</b>
+            </div>
+        `;
+    }
+</script>
+</body>
+</html>
